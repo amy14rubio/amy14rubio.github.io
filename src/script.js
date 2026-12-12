@@ -204,10 +204,10 @@ document.querySelectorAll('#signoff-lines > p.signoff-line').forEach((line, line
 // bigger share of the (shorter) viewport, so the page often runs out of
 // scroll room before that point is reachable at all — freezing the scrub
 // partway, with some characters never reaching their resting position.
-// tablet/desktop keep the exact original markers; mobile targets points
-// much closer to the footer's own top edge instead, which are guaranteed to
-// scroll into alignment well before the page ends, while keeping the same
-// scrub distance (208px) so it still feels like a real scrub, not a snap
+// mobile targets points much closer to the footer's own top edge, which are
+// guaranteed to scroll into alignment well before the page ends, while keeping
+// the same scrub distance (208px) so it still feels like a real scrub, not a snap;
+// tablet/desktop anchor to the bottom edge of the screen instead (see below)
 const isMobile = !window.matchMedia('(min-width: 768px)').matches;
 
 animate(signoffChars, {
@@ -217,8 +217,13 @@ animate(signoffChars, {
   delay: (el) => signoffCharDelays.get(el),
   autoplay: onScroll({
     target: footerSignoff,
-    enter: isMobile ? 'center -40%' : 'center -15%',
-    leave: isMobile ? 'center 10%' : 'center 50%',
+    // desktop/tablet: scrub from the signoff's top edge entering the bottom of
+    // the screen until 70% of it is in view. Anchored to the screen's bottom
+    // edge (not its middle) so it always finishes, however tall the monitor
+    // or short the page — the footer has no spare scroll room below it, so a
+    // marker at the screen's center can sit past the end of the page
+    enter: isMobile ? 'center -40%' : 'end start',
+    leave: isMobile ? 'center 10%' : 'end 70%',
     sync: true,
   }),
 });
