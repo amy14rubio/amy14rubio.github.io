@@ -286,14 +286,14 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         ${offsetX.toFixed(4) * 4}em ${offsetY.toFixed(4) * 4}em 0 rgba(93,93,93, 0.2)
       `;
       el.style.webkitTextStroke = `
-          0.1px var(--accent-color)
+          var(--title-stroke) var(--accent-color)
         `;
 
       if (isDarkMode()) {
         el.style.textShadow = `
-        ${offsetX.toFixed(4) * 0.8}em ${-offsetY.toFixed(4) * 0.8}em 0 rgba(255, 247, 8, 1),
-          ${offsetX.toFixed(4) * 3}em ${offsetY.toFixed(4) * 3}em 0 rgba(255, 25, 60, 0.9),
-          ${-offsetX.toFixed(4) * 3}em ${-offsetY.toFixed(4) * 3}em 0 rgba(30, 225, 255, 0.9)
+        ${offsetX.toFixed(4) * 0.8}em ${-offsetY.toFixed(4) * 0.8}em 0 var(--glitch-yellow),
+          ${offsetX.toFixed(4) * 3}em ${offsetY.toFixed(4) * 3}em 0 var(--glitch-red),
+          ${-offsetX.toFixed(4) * 3}em ${-offsetY.toFixed(4) * 3}em 0 var(--glitch-cyan)
         `;
         el.style.webkitTextStroke = `
           5px  var(--bg-white-color)
@@ -309,6 +309,13 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   });
 
   toggle.addEventListener('click', updateTitleShadow);
+
+  //apply the effect once on load so the title starts in the same state it
+  //ends up in after the first mouse move, instead of jumping from the plain
+  //CSS stroke/shadow; re-run when fonts finish loading since the text's
+  //measured center shifts when the web font swaps in
+  updateTitleShadow();
+  document.fonts?.ready.then(updateTitleShadow);
 }
 
 // email link
