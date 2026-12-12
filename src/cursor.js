@@ -121,7 +121,10 @@ export function initCustomCursor() {
       if (/github/i.test(alt)) return 'See my code!';
       if (/demo user/i.test(alt)) return 'Try the user demo!';
       if (/demo organization/i.test(alt)) return 'Try the organization demo!';
+      if (/trailer/i.test(alt)) return 'Watch the trailer!';
       if (/demo/i.test(alt)) return 'Watch the demo!';
+      if (/google play/i.test(alt)) return 'Get it on Google Play!';
+      if (/app store/i.test(alt)) return 'Get it on the App Store!';
       return 'See it live!';
     }
 
