@@ -1511,6 +1511,10 @@ body.dark-mode .lightbox-nav {
   transition: transform 0.4s ease;
 }
 
+.card-media {
+  cursor: zoom-in;
+}
+
 .card-media:hover .card-carousel {
   transform: scale(1.1);
 }

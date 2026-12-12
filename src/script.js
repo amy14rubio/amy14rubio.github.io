@@ -227,12 +227,14 @@ animate(signoffChars, {
 // however many there are (a pure-CSS animation can only alternate 2 cleanly)
 document.querySelectorAll('.card-carousel').forEach((carousel) => {
   const imgs = carousel.querySelectorAll('img');
-  if (imgs.length < 2) return;
+  const media = carousel.closest('.card-media');
 
   let current = 0;
   let intervalId = null;
+  let lightboxOpen = false;
 
   const advance = () => {
+    if (lightboxOpen) return;
     const next = (current + 1) % imgs.length;
     imgs[current].style.opacity = 0;
     imgs[next].style.opacity = 1;
@@ -240,7 +242,7 @@ document.querySelectorAll('.card-carousel').forEach((carousel) => {
   };
 
   const start = () => {
-    if (intervalId) return;
+    if (intervalId || imgs.length < 2) return;
     intervalId = setInterval(advance, 4000);
   };
 
@@ -249,9 +251,20 @@ document.querySelectorAll('.card-carousel').forEach((carousel) => {
     intervalId = null;
   };
 
+  // clicking a card's screenshots opens them in the shared lightbox, starting
+  // on whichever one is showing (imageLightbox is defined further down, but
+  // this only runs on click, after it exists)
+  media.addEventListener('click', () => {
+    lightboxOpen = true;
+    imageLightbox.open(Array.from(imgs), current, {
+      onClose: () => {
+        lightboxOpen = false;
+      },
+    });
+  });
+
   start();
 
-  const media = carousel.closest('.card-media');
   media.addEventListener('mouseenter', stop);
   media.addEventListener('mouseleave', start);
 });
