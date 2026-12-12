@@ -204,10 +204,10 @@ document.querySelectorAll('#signoff-lines > p.signoff-line').forEach((line, line
 // bigger share of the (shorter) viewport, so the page often runs out of
 // scroll room before that point is reachable at all — freezing the scrub
 // partway, with some characters never reaching their resting position.
-// tablet/desktop keep the exact original markers; mobile targets points
-// much closer to the footer's own top edge instead, which are guaranteed to
-// scroll into alignment well before the page ends, while keeping the same
-// scrub distance (208px) so it still feels like a real scrub, not a snap
+// mobile targets points much closer to the footer's own top edge, which are
+// guaranteed to scroll into alignment well before the page ends, while keeping
+// the same scrub distance (208px) so it still feels like a real scrub, not a snap;
+// tablet/desktop anchor to the bottom edge of the screen instead (see below)
 const isMobile = !window.matchMedia('(min-width: 768px)').matches;
 
 animate(signoffChars, {
@@ -217,8 +217,13 @@ animate(signoffChars, {
   delay: (el) => signoffCharDelays.get(el),
   autoplay: onScroll({
     target: footerSignoff,
-    enter: isMobile ? 'center -40%' : 'center -15%',
-    leave: isMobile ? 'center 10%' : 'center 50%',
+    // desktop/tablet: scrub from the signoff's top edge entering the bottom of
+    // the screen until 70% of it is in view. Anchored to the screen's bottom
+    // edge (not its middle) so it always finishes, however tall the monitor
+    // or short the page — the footer has no spare scroll room below it, so a
+    // marker at the screen's center can sit past the end of the page
+    enter: isMobile ? 'center -40%' : 'end start',
+    leave: isMobile ? 'center 10%' : 'end 70%',
     sync: true,
   }),
 });
@@ -227,12 +232,14 @@ animate(signoffChars, {
 // however many there are (a pure-CSS animation can only alternate 2 cleanly)
 document.querySelectorAll('.card-carousel').forEach((carousel) => {
   const imgs = carousel.querySelectorAll('img');
-  if (imgs.length < 2) return;
+  const media = carousel.closest('.card-media');
 
   let current = 0;
   let intervalId = null;
+  let lightboxOpen = false;
 
   const advance = () => {
+    if (lightboxOpen) return;
     const next = (current + 1) % imgs.length;
     imgs[current].style.opacity = 0;
     imgs[next].style.opacity = 1;
@@ -240,7 +247,7 @@ document.querySelectorAll('.card-carousel').forEach((carousel) => {
   };
 
   const start = () => {
-    if (intervalId) return;
+    if (intervalId || imgs.length < 2) return;
     intervalId = setInterval(advance, 4000);
   };
 
@@ -249,9 +256,20 @@ document.querySelectorAll('.card-carousel').forEach((carousel) => {
     intervalId = null;
   };
 
+  // clicking a card's screenshots opens them in the shared lightbox, starting
+  // on whichever one is showing (imageLightbox is defined further down, but
+  // this only runs on click, after it exists)
+  media.addEventListener('click', () => {
+    lightboxOpen = true;
+    imageLightbox.open(Array.from(imgs), current, {
+      onClose: () => {
+        lightboxOpen = false;
+      },
+    });
+  });
+
   start();
 
-  const media = carousel.closest('.card-media');
   media.addEventListener('mouseenter', stop);
   media.addEventListener('mouseleave', start);
 });
@@ -286,14 +304,14 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         ${offsetX.toFixed(4) * 4}em ${offsetY.toFixed(4) * 4}em 0 rgba(93,93,93, 0.2)
       `;
       el.style.webkitTextStroke = `
-          0.1px var(--accent-color)
+          var(--title-stroke) var(--accent-color)
         `;
 
       if (isDarkMode()) {
         el.style.textShadow = `
-        ${offsetX.toFixed(4) * 0.8}em ${-offsetY.toFixed(4) * 0.8}em 0 rgba(255, 247, 8, 1),
-          ${offsetX.toFixed(4) * 3}em ${offsetY.toFixed(4) * 3}em 0 rgba(255, 25, 60, 0.9),
-          ${-offsetX.toFixed(4) * 3}em ${-offsetY.toFixed(4) * 3}em 0 rgba(30, 225, 255, 0.9)
+        ${offsetX.toFixed(4) * 0.8}em ${-offsetY.toFixed(4) * 0.8}em 0 var(--glitch-yellow),
+          ${offsetX.toFixed(4) * 3}em ${offsetY.toFixed(4) * 3}em 0 var(--glitch-red),
+          ${-offsetX.toFixed(4) * 3}em ${-offsetY.toFixed(4) * 3}em 0 var(--glitch-cyan)
         `;
         el.style.webkitTextStroke = `
           5px  var(--bg-white-color)
@@ -309,6 +327,13 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   });
 
   toggle.addEventListener('click', updateTitleShadow);
+
+  //apply the effect once on load so the title starts in the same state it
+  //ends up in after the first mouse move, instead of jumping from the plain
+  //CSS stroke/shadow; re-run when fonts finish loading since the text's
+  //measured center shifts when the web font swaps in
+  updateTitleShadow();
+  document.fonts?.ready.then(updateTitleShadow);
 }
 
 // email link

@@ -1,6 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Ephesis&family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&family=Oleo+Script+Swash+Caps:wght@400;700&family=Shrikhand&display=swap');
 
 :root {
+  --title-stroke: 0.1px;
+  /* dark-mode glitch title shadow colors (used by style.css and script.js) */
+  --glitch-yellow: rgba(255, 247, 8, 0.9);
+  --glitch-red: rgba(255, 25, 60, 0.8);
+  --glitch-cyan: rgba(30, 225, 255, 0.55);
   --header-h1-font: 'Ephesis', cursive;
   --h2-font: 'Shrikhand', serif;
   --title-font: 'Oleo Script Swash Caps', system-ui;
@@ -120,7 +124,7 @@ body {
   height: 100vh;
   z-index: -10;
   pointer-events: none;
-  background-image: url('/assets/backgrounds/grain-noise.jpg');
+  background-image: url('/assets/backgrounds/grain-noise.webp');
   background-size: cover;
   mix-blend-mode: darken;
   opacity: 0.8;
@@ -232,7 +236,7 @@ nav a {
   font-family: var(--h2-font);
   font-weight: 700;
   text-align: center;
-  -webkit-text-stroke: 0.1px var(--accent-color);
+  -webkit-text-stroke: var(--title-stroke) var(--accent-color);
   /* fallback/mobile shadow — the mousemove JS effect overrides this inline
      on pointer-capable devices, but never runs on mobile, so this is what
      mobile always shows */
@@ -279,7 +283,7 @@ nav a {
   margin-bottom: 10px;
   padding: 1rem;
   color: var(--white-color);
-  -webkit-text-stroke: 0.1px var(--accent-color);
+  -webkit-text-stroke: var(--title-stroke) var(--accent-color);
   text-shadow: 2px 1px 0px var(--text-color);
   font-family: var(--h2-font);
   font-size: 2rem;
@@ -419,7 +423,7 @@ nav a {
 
 h2 {
   color: var(--white-color);
-  -webkit-text-stroke: 0.1px var(--accent-color);
+  -webkit-text-stroke: var(--title-stroke) var(--accent-color);
   text-shadow: 2px 1px 0px var(--text-color);
   font-family: var(--h2-font);
   font-size: 1.5rem;
@@ -726,7 +730,7 @@ h2 {
   transition: all 0.5s ease;
   border: 8px solid var(--text-color);
   padding: 20px;
-  background: url('/assets/backgrounds/tech-stack-bg.png');
+  background: url('/assets/backgrounds/tech-stack-bg.webp');
   background-size: cover;
   background-color: var(--bg-white-color);
   background-blend-mode: darken;
@@ -1507,6 +1511,10 @@ body.dark-mode .lightbox-nav {
   transition: transform 0.4s ease;
 }
 
+.card-media {
+  cursor: zoom-in;
+}
+
 .card-media:hover .card-carousel {
   transform: scale(1.1);
 }
@@ -1615,9 +1623,11 @@ body.dark-mode .lightbox-nav {
 /* contact section */
 
 #contact .container-center {
-  min-height: 110vh;
+  /* no forced min-height: a 110vh box plus the base vertical centering
+     used to leave a big empty gap under the copyright line */
+  min-height: auto;
   margin-top: 6rem;
-  padding-bottom: 0;
+  padding-bottom: 2.5rem;
 }
 
 /* mobile has no room to push the copyright bar down via margin-top the
@@ -1627,7 +1637,7 @@ body.dark-mode .lightbox-nav {
    cascade at this width instead of being silently overridden by it. */
 @media (max-width: 767px) {
   #contact .container-center {
-    padding-bottom: 5rem;
+    padding-bottom: 2.5rem;
   }
 }
 
@@ -1750,7 +1760,8 @@ body.dark-mode {
 }
 
 body.dark-mode .title {
-  -webkit-text-stroke: 1px var(--light-color);
+  /* matches the stroke script.js applies, so there's no jump on first mouse move */
+  -webkit-text-stroke: 5px var(--bg-white-color);
 }
 
 body.dark-mode h2,
@@ -2132,9 +2143,9 @@ html.custom-cursor-active * {
   body.dark-mode #hero h4 {
     -webkit-text-stroke: 5px var(--bg-white-color);
     text-shadow:
-      0.0128em -0.0032em 0 rgba(255, 247, 8, 1),
-      0.048em 0.012em 0 rgba(255, 25, 60, 0.9),
-      -0.048em -0.012em 0 rgba(30, 225, 255, 0.9);
+      0.0128em -0.0032em 0 var(--glitch-yellow),
+      0.048em 0.012em 0 var(--glitch-red),
+      -0.048em -0.012em 0 var(--glitch-cyan);
   }
 }
 
@@ -2155,5 +2166,19 @@ html.custom-cursor-active * {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Safari drops text strokes thinner than ~0.5px, so the title's grey outline
+   vanished there; Chrome/Firefox keep the hairline 0.1px look */
+@supports (-webkit-hyphens: none) {
+  :root {
+    --title-stroke: 1px;
+    /* Safari paints the dark-mode glitch shadow closer to the glyph than
+       Chrome does, so yellow/cyan read much stronger; these soften them.
+       Tune the alphas here to taste. */
+    --glitch-yellow: rgba(255, 247, 8, 0.3);
+    --glitch-red: rgba(255, 25, 60, 0.8);
+    --glitch-cyan: rgba(30, 225, 255, 0.55);
   }
 }
